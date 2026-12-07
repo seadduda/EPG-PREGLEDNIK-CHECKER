@@ -6,7 +6,7 @@ fajlova sa računara, kao i preuzimanje liste preko URL adrese.
 ## Mogućnosti
 
 - pregled svih kanala u EPG listi
-- broj programa i trajanje EPG-a po kanalu
+- trajanje EPG-a i kod države izvora u koloni „EPG Language“ (npr. BA1 → `ba`); za fajlove bez prepoznatog koda koristi XML `lang` oznake
 - pretraga i sortiranje kanala
 - dashboard sa rasporedom odabranog kanala
 - otvaranje rasporeda klikom na naziv kanala ili dugme „Preglednik“
