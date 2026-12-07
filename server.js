@@ -37,10 +37,18 @@ async function proxyEpg(requestUrl, response) {
     return;
   }
 
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 120000);
+  const abortOnDisconnect = () => {
+    if (!response.writableEnded) controller.abort();
+  };
+  response.once('close', abortOnDisconnect);
+
   try {
     const upstream = await fetch(target, {
       redirect: 'follow',
-      headers: {'User-Agent': 'EPG-Checker/1.0', 'Accept': '*/*'}
+      headers: {'User-Agent': 'EPG-Checker/1.0', 'Accept': '*/*'},
+      signal: controller.signal
     });
     if (!upstream.ok) {
       send(response, upstream.status, `EPG server je vratio grešku ${upstream.status}.`);
@@ -55,7 +63,11 @@ async function proxyEpg(requestUrl, response) {
     });
     response.end(data);
   } catch (error) {
+    if (response.destroyed || response.writableEnded) return;
     send(response, 502, `Preuzimanje EPG liste nije uspjelo: ${error.message}`);
+  } finally {
+    clearTimeout(timeout);
+    response.off('close', abortOnDisconnect);
   }
 }
 

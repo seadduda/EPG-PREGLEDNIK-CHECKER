@@ -25,7 +25,7 @@
     <section class="hero">
       <div>
         <h2>Provjeri EPG za nekoliko sekundi</h2>
-        <p>Učitaj XML/XML.GZ fajl ili zalijepi URL do EPG liste i odmah vidi koji kanali postoje i koliko dana programa imaju.</p>
+        <p>Učitaj XML/XML.GZ fajl ili više EPG izvora i pregledaj kanale, pokrivenost i grupu izvora.</p>
       </div>
       <div class="hero-orb"></div>
     </section>
@@ -50,6 +50,12 @@
           <button id="loadUrlButton" class="button button-primary">Učitaj URL</button>
         </div>
         <p class="hint">URL server mora dozvoliti CORS zahtjeve. Ako ne dozvoljava, preuzmi fajl pa ga učitaj kroz karticu „Fajl sa računara“.</p>
+        <details class="multi-source">
+          <summary>Učitaj više EPG izvora po grupama</summary>
+          <p class="hint">Unesi po jedan izvor u formatu <strong>Grupa | URL</strong>. Lista se čuva samo u ovom pregledniku. Za pojedinačni fajl ili neki drugi URL koristi postojeće učitavanje iznad.</p>
+          <textarea id="sourceListInput" rows="8" spellcheck="false" placeholder="Albania - EPG | https://primjer.com/epg-al.xml.gz"></textarea>
+          <button id="loadSourcesButton" class="button button-primary">Učitaj sve izvore</button>
+        </details>
       </div>
       <div id="progress" class="progress hidden"><span></span></div>
       <div id="status" class="status" aria-live="polite">Spreman za učitavanje EPG liste.</div>
@@ -64,6 +70,7 @@
       </div>
       <div class="toolbar card">
         <div class="search-wrap"><span>⌕</span><input id="searchInput" type="search" placeholder="Pretraži kanal..."></div>
+        <select id="sourceFilter" aria-label="Filtriraj EPG grupu"><option value="">Sve EPG grupe</option></select>
         <select id="sortSelect" aria-label="Sortiranje">
           <option value="name">Naziv A–Ž</option>
           <option value="days-desc">Najviše dana</option>
@@ -75,7 +82,7 @@
         <div class="table-heading"><div><h3>Kanali u EPG listi</h3><span id="visibleCount">0 rezultata · klikni naziv ili dugme Preglednik za raspored</span></div><span class="legend"><i class="dot dot-good"></i> 3+ dana <i class="dot dot-warn"></i> manje od 3 dana</span></div>
         <div class="table-scroll">
           <table>
-            <thead><tr><th>Kanal</th><th>Prvi program</th><th>Posljednji program</th><th>Trajanje</th><th>EPG Language</th><th>Status</th><th>Preglednik</th></tr></thead>
+            <thead><tr><th>Kanal</th><th>EPG grupa</th><th>Prvi program</th><th>Posljednji program</th><th>Trajanje</th><th>EPG Language</th><th>Status</th><th>Preglednik</th></tr></thead>
             <tbody id="channelTable"></tbody>
           </table>
         </div>
