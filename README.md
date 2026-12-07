@@ -6,7 +6,7 @@ fajlova sa računara, kao i preuzimanje liste preko URL adrese.
 ## Mogućnosti
 
 - pregled svih kanala u EPG listi
-- trajanje EPG-a i dominantni jezik naslova emisija u koloni „EPG Language“; za kanale bez vlastite oznake koristi najčešći jezik naslova iz XML liste
+- trajanje EPG-a i dominantni jezik naslova emisija u koloni „EPG Language“; prazna XML oznaka ostaje prazna, a zapisi „No Data“ ne računaju se kao EPG pokrivenost
 - pretraga i sortiranje kanala
 - dashboard sa rasporedom odabranog kanala
 - otvaranje rasporeda klikom na naziv kanala ili dugme „Preglednik“

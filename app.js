@@ -7,18 +7,17 @@ const text=(node,selector)=>node.querySelector(selector)?.textContent?.trim()||'
 function parseXml(xml){
   const doc=new DOMParser().parseFromString(xml,'application/xml');
   if(doc.querySelector('parsererror'))throw new Error('XML fajl nije ispravan ili je oštećen.');
-  const map=new Map();const allLanguageCounts=new Map();
+  const map=new Map();
   const addLanguage=(counts,language)=>counts.set(language,(counts.get(language)||0)+1);
   const mostCommonLanguage=counts=>[...counts].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]))[0]?.[0]||'';
   [...doc.querySelectorAll('channel')].forEach(channel=>{const id=channel.getAttribute('id')||'';if(id)map.set(id,{id,name:text(channel,'display-name')||id,first:null,last:null,count:0,languageCounts:new Map(),programmes:[]})});
   [...doc.querySelectorAll('programme')].forEach(programme=>{
     const id=programme.getAttribute('channel')||'';const start=dateFromXml(programme.getAttribute('start'));const stop=dateFromXml(programme.getAttribute('stop'));
-    if(!id||!start)return;let channel=map.get(id);if(!channel){channel={id,name:id,first:null,last:null,count:0,languageCounts:new Map(),programmes:[]};map.set(id,channel)}
+    const title=text(programme,'title');if(!id||!start||!title||/^no data$/i.test(title))return;let channel=map.get(id);if(!channel){channel={id,name:id,first:null,last:null,count:0,languageCounts:new Map(),programmes:[]};map.set(id,channel)}
     channel.first=!channel.first||start<channel.first?start:channel.first;channel.last=!channel.last||(stop||start)>channel.last?(stop||start):channel.last;channel.count++;
-    const language=programme.querySelector('title[lang]')?.getAttribute('lang')?.trim().toLowerCase();if(language){addLanguage(channel.languageCounts,language);addLanguage(allLanguageCounts,language)}channel.programmes.push({start,stop:stop||start,title:text(programme,'title')||'Bez naziva',description:text(programme,'desc')});
+    const language=programme.querySelector('title[lang]')?.getAttribute('lang')?.trim().toLowerCase();if(language)addLanguage(channel.languageCounts,language);channel.programmes.push({start,stop:stop||start,title,description:text(programme,'desc')});
   });
-  const defaultLanguage=mostCommonLanguage(allLanguageCounts);
-  return [...map.values()].map(channel=>{const hours=channel.first&&channel.last?Math.max(0,(channel.last-channel.first)/36e5):0;channel.programmes.sort((a,b)=>a.start-b.start);const language=mostCommonLanguage(channel.languageCounts)||defaultLanguage;return {...channel,languages:language?[language]:[],days:Math.round(hours/24*10)/10,hours}});
+  return [...map.values()].map(channel=>{const hours=channel.first&&channel.last?Math.max(0,(channel.last-channel.first)/36e5):0;channel.programmes.sort((a,b)=>a.start-b.start);const language=mostCommonLanguage(channel.languageCounts);return {...channel,languages:language?[language]:[],days:Math.round(hours/24*10)/10,hours}});
 }
 async function readFile(file){const buffer=await file.arrayBuffer();let bytes=new Uint8Array(buffer);if(file.name.toLowerCase().endsWith('.gz')||bytes[0]===31&&bytes[1]===139){if(!('DecompressionStream' in window))throw new Error('Vaš preglednik ne podržava čitanje GZ fajlova. Koristite najnoviji Chrome ili Edge.');const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));return await new Response(stream).text()}return new TextDecoder('utf-8').decode(bytes)}
 async function loadContent(content,source){$('progress').classList.remove('hidden');setStatus('Obrađujem EPG listu...');await new Promise(requestAnimationFrame);try{state.channels=parseXml(content);state.source=source;render();setStatus(`Uspješno učitano: ${state.channels.length.toLocaleString('bs-BA')} kanala iz ${source}.`,'success')}catch(error){setStatus(error.message||'Greška pri obradi EPG liste.','error')}finally{$('progress').classList.add('hidden')}}
